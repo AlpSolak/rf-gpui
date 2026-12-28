@@ -4251,6 +4251,16 @@ impl Window {
         self.tooltip_bounds.take();
 
         self.a11y.sync_active_flag();
+        if self.a11y.hold_heavy_tree(cx.background_executor().now()) {
+            self.a11y.quiet = Some(self.spawn(cx, async move |cx| {
+                cx.background_executor().timer(a11y::QUIET).await;
+                cx.update(|window, _| {
+                    window.a11y.release_heavy_tree();
+                    window.refresh();
+                })
+                .log_err();
+            }));
+        }
         if self.a11y.is_active() {
             let scale = self.scale_factor();
             self.a11y.begin_frame(accesskit::Rect {
@@ -4378,6 +4388,7 @@ impl Window {
                 scale_factor: self.scale_factor,
                 tab_stop_count: self.rendered_frame.tab_stops.tab_stop_count(),
             };
+            let sending = cx.background_executor().now();
             // clear the builder state regardless
             let tree_update = self.a11y.end_frame(frame_info);
 
@@ -4388,6 +4399,8 @@ impl Window {
                 );
                 self.platform_window.a11y_tree_update(tree_update);
             }
+            let took = cx.background_executor().now().duration_since(sending);
+            self.a11y.tree_sent(took);
         }
     }
 

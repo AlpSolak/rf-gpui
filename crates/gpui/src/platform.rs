@@ -3551,6 +3551,10 @@ pub enum CursorStyle {
     /// corresponds to the CSS cursor value `ns-resize`
     ResizeUpDown,
 
+    /// A cursor pointing in all four directions, for content that is moved up, down and sideways
+    /// corresponds to the CSS cursor value `all-scroll`
+    AllScroll,
+
     /// A resize cursor directing up-left and down-right
     /// corresponds to the CSS cursor value `nesw-resize`
     ResizeUpLeftDownRight,
